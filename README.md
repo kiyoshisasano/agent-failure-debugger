@@ -21,7 +21,7 @@ print(result["explanation"]["context_summary"])
 
 ## Use the Debugger
 
-Call `diagnose()` after every agent run. It returns execution quality (healthy, degraded, or failed), root cause analysis when failures are detected, and fix proposals.
+Call `diagnose()` after an agent run to get execution quality (healthy, degraded, or failed), root cause analysis when failures are detected, and fix proposals. Treat the status as a signal for review, not a verdict on correctness: the alignment signal behind it is a word-overlap heuristic, so a correct but concise or paraphrased answer can be marked `degraded`, and an incorrect answer that repeats the query's wording can be marked `healthy`.
 
 ```python
 result = diagnose(raw_log, adapter="langchain")
@@ -36,7 +36,7 @@ When the agent runs normally, you get `healthy` with confidence scores and groun
 **Three ways to use it:**
 
 - **Failure diagnosis** — an agent broke, you need to know why. `diagnose()` returns root cause, causal path, explanation, and a fix proposal. This is the core use case.
-- **Health check** — call `diagnose()` after every run and check `execution_quality.status`. Healthy runs return `healthy`; degraded quality (weak grounding, redundant tool results, low alignment) is surfaced before it becomes a failure. Track degraded frequency over time to catch regressions early.
+- **Health check** — call `diagnose()` after a run and check `execution_quality.status`. Degradation indicators (weak grounding, redundant tool results, low word-overlap alignment) are surfaced for review. Because these indicators are heuristic, a change in `degraded` frequency may reflect a change in wording rather than in task success; confirm with task-level checks before treating it as a regression.
 - **Run comparison** — same prompt produces different results across runs. `compare_runs()` measures stability; `diff_runs()` identifies what structurally separates successful runs from failed ones.
 
 Atlas detects failures; the debugger explains why they happened and proposes fixes. You can use Atlas alone for detection, but diagnosis requires the debugger.
@@ -131,6 +131,7 @@ For a copy-paste example without an API key, see [Reproducible Examples](#reprod
 ### Self-healing agent (LangGraph)
 
 Add automatic failure detection and informed retry to any LangGraph agent. When the health check detects a retryable failure, it injects the diagnosis into the conversation — the LLM reads *why* it failed and adjusts its approach. This is not a blind retry.
+**Before using in production:** a retry re-runs the agent, including its tool calls. If a tool has side effects (sending a message, making a payment, changing a booking), a retry can repeat them. Use retry only with tools that are safe to call twice, or handle idempotency in your own code. The health check decides when to stop using the same heuristic `execution_quality` status, so a `healthy` result after a retry does not confirm that the task succeeded.
 
 ```python
 from agent_failure_debugger import create_health_check
