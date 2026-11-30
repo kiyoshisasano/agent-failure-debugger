@@ -131,6 +131,7 @@ For a copy-paste example without an API key, see [Reproducible Examples](#reprod
 ### Self-healing agent (LangGraph)
 
 Add automatic failure detection and informed retry to any LangGraph agent. When the health check detects a retryable failure, it injects the diagnosis into the conversation — the LLM reads *why* it failed and adjusts its approach. This is not a blind retry.
+
 **Before using in production:** a retry re-runs the agent, including its tool calls. If a tool has side effects (sending a message, making a payment, changing a booking), a retry can repeat them. Use retry only with tools that are safe to call twice, or handle idempotency in your own code. The health check decides when to stop using the same heuristic `execution_quality` status, so a `healthy` result after a retry does not confirm that the task succeeded.
 
 ```python
