@@ -157,7 +157,7 @@ On retry, the health check appends a message like: *"Previous attempt status: fa
 
 Not all failures benefit from retry. The integration classifies all 17 Atlas patterns as either retryable (transient errors, LLM non-determinism) or structural (bad prompts, config issues). Structural failures are reported immediately without wasting retries. See [examples/self_healing/](examples/self_healing/) for a working demo validated across GPT, Claude, and Gemini.
 
-**CI integration:** Use [pytest-agent-health](https://github.com/kiyoshisasano/pytest-agent-health) to catch failures and regressions in CI, and `create_health_check()` to recover in production. The pytest plugin automatically compares against previous CI runs to detect new failure patterns and status degradation.
+**CI integration:** Use [pytest-agent-health](https://github.com/kiyoshisasano/pytest-agent-health) to catch failures and regressions in CI, and `create_health_check()` to run diagnosis-driven retries during agent execution.The pytest plugin automatically compares against previous CI runs to detect new failure patterns and status degradation.
 
 ### Behavioral Audit
 
